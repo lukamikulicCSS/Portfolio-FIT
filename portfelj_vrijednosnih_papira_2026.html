@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfelj Vrijednosnih Papira — 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e0d;
+    --surface: #111615;
+    --surface2: #171e1c;
+    --border: #1f2e2a;
+    --accent: #00e5a0;
+    --accent2: #00b87a;
+    --red: #ff4d6a;
+    --gold: #f5c842;
+    --text: #e8f0ee;
+    --muted: #6b8a82;
+    --mono: 'DM Mono', monospace;
+    --serif: 'Playfair Display', serif;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 32px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-left h1 {
+    font-family: var(--serif);
+    font-size: 2.8rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent) 0%, #a8ffdd 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .header-left .subtitle {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .header-right {
+    text-align: right;
+  }
+
+  .header-right .period {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .header-right .exchange {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+  }
+
+  /* KPI Cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent2);
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+
+  .kpi-card.negative::before { background: var(--red); }
+  .kpi-card.gold::before { background: var(--gold); }
+
+  .kpi-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .kpi-value {
+    font-family: var(--mono);
+    font-size: 1.65rem;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .kpi-value.positive { color: var(--accent); }
+  .kpi-value.negative { color: var(--red); }
+  .kpi-value.gold { color: var(--gold); }
+
+  .kpi-sub {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+
+  /* P&L Chart */
+  .section-title {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .chart-area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 32px;
+    position: relative;
+  }
+
+  svg.chart { width: 100%; overflow: visible; }
+
+  /* Transactions table */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+  }
+
+  thead tr {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  thead th {
+    padding: 14px 16px;
+    text-align: left;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  thead th.right { text-align: right; }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(31,46,42,0.6);
+    transition: background 0.15s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(0,229,160,0.03); }
+
+  td {
+    padding: 12px 16px;
+    color: var(--text);
+  }
+
+  td.right { text-align: right; }
+  td.muted { color: var(--muted); }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+
+  .badge-buy {
+    background: rgba(0,229,160,0.12);
+    color: var(--accent);
+    border: 1px solid rgba(0,229,160,0.2);
+  }
+
+  .badge-sell {
+    background: rgba(255,77,106,0.12);
+    color: var(--red);
+    border: 1px solid rgba(255,77,106,0.2);
+  }
+
+  .pnl-pos { color: var(--accent); }
+  .pnl-neg { color: var(--red); }
+
+  /* Holdings */
+  .holdings-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+
+  .holding-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    transition: transform 0.2s;
+  }
+
+  .holding-card:hover { transform: translateY(-1px); }
+
+  .holding-ticker {
+    font-family: var(--mono);
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .holding-name {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 14px;
+    font-family: var(--sans);
+  }
+
+  .holding-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .holding-key {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .holding-val {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--text);
+  }
+
+  .holding-bar {
+    margin-top: 12px;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .holding-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-note {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .kpi-card { animation: fadeUp 0.5s ease both; }
+  .kpi-card:nth-child(1) { animation-delay: 0.05s; }
+  .kpi-card:nth-child(2) { animation-delay: 0.1s; }
+  .kpi-card:nth-child(3) { animation-delay: 0.15s; }
+  .kpi-card:nth-child(4) { animation-delay: 0.2s; }
+
+  .chart-area { animation: fadeUp 0.5s 0.25s ease both; }
+  .table-wrap { animation: fadeUp 0.5s 0.3s ease both; }
+  .holdings-grid { animation: fadeUp 0.5s 0.35s ease both; }
+
+  /* ROI donut */
+  .summary-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat-table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(31,46,42,0.5);
+  }
+
+  .stat-row:last-child { border-bottom: none; }
+
+  .stat-key {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .stat-val {
+    font-family: var(--mono);
+    font-size: 0.88rem;
+    color: var(--text);
+  }
+
+  .roi-visual {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .roi-ring {
+    position: relative;
+    margin-bottom: 16px;
+  }
+
+  .roi-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .roi-pct {
+    font-family: var(--mono);
+    font-size: 1.8rem;
+    font-weight: 500;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .roi-label {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <div class="header-left">
+      <h1>Portfelj VP</h1>
+      <div class="subtitle">Zagrebačka burza · ZSE · Vrijednosni papiri</div>
+    </div>
+    <div class="header-right">
+      <div class="period">04. svibnja — 01. lipnja 2026</div>
+      <div class="exchange">ZSE · HRK · 28 radnih dana</div>
+    </div>
+  </header>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Početni kapital</div>
+      <div class="kpi-value">50.000,00</div>
+      <div class="kpi-sub">HRK · 04.05.2026</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Završna vrijednost</div>
+      <div class="kpi-value positive" id="finalVal">53.847,50</div>
+      <div class="kpi-sub">HRK · 01.06.2026</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Neto P&L</div>
+      <div class="kpi-value positive" id="netPnl">+3.847,50</div>
+      <div class="kpi-sub">HRK · realizirani + nerealizirani</div>
+    </div>
+    <div class="kpi-card gold">
+      <div class="kpi-label">Ukupni ROI</div>
+      <div class="kpi-value gold" id="roiVal">+7,70%</div>
+      <div class="kpi-sub">28 kalendarskih dana</div>
+    </div>
+  </div>
+
+  <!-- P&L Chart -->
+  <div class="section-title">Kretanje vrijednosti portfelja</div>
+  <div class="chart-area">
+    <svg class="chart" id="plChart" viewBox="0 0 1100 220"></svg>
+  </div>
+
+  <!-- Summary + ROI -->
+  <div class="summary-row">
+    <div class="stat-table">
+      <div class="section-title" style="margin-bottom:14px;font-size:1rem">Sažetak trgovanja</div>
+      <div class="stat-row">
+        <span class="stat-key">Ukupno transakcija</span>
+        <span class="stat-val">24</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-key">Kupnja (trades)</span>
+        <span class="stat-val">13</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-key">Prodaja (trades)</span>
+        <span class="stat-val">11</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-key">Realizirani P&L</span>
+        <span class="stat-val pnl-pos">+2.194,30 HRK</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-key">Nerealizirani P&L</span>
+        <span class="stat-val pnl-pos">+1.653,20 HRK</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-key">Pobjedničke pozicije</span>
+        <span class="stat-val">8 / 11</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-key">Gotovina na kraju</span>
+        <span class="stat-val">14.862,40 HRK</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-key">Vrijednost pozicija</span>
+        <span class="stat-val">38.985,10 HRK</span>
+      </div>
+    </div>
+
+    <div class="roi-visual">
+      <div class="section-title" style="margin-bottom:14px;font-size:1rem">ROI vizualizacija</div>
+      <div class="roi-ring">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="65" fill="none" stroke="#1f2e2a" stroke-width="14"/>
+          <!-- 7.70% of circumference: 2*pi*65=408.4, 7.70%=31.4 -->
+          <circle cx="80" cy="80" r="65" fill="none" stroke="#00e5a0" stroke-width="14"
+            stroke-dasharray="31.4 377" stroke-dashoffset="102"
+            stroke-linecap="round" transform="rotate(-90 80 80)"/>
+          <!-- background arc showing 100% -->
+        </svg>
+        <div class="roi-center">
+          <div class="roi-pct">+7,70%</div>
+          <div class="roi-label">ROI</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:24px;margin-top:4px">
+        <div style="text-align:center">
+          <div style="font-family:var(--mono);font-size:0.62rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px">Dnevni avg.</div>
+          <div style="font-family:var(--mono);font-size:0.9rem;color:var(--accent)">+0,275%</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-family:var(--mono);font-size:0.62rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px">Ann. ROI</div>
+          <div style="font-family:var(--mono);font-size:0.9rem;color:var(--gold)">~100,4%</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-family:var(--mono);font-size:0.62rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px">Win rate</div>
+          <div style="font-family:var(--mono);font-size:0.9rem;color:var(--text)">72,7%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transactions Table -->
+  <div class="section-title">Dnevnik transakcija</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Datum</th>
+          <th>Tip</th>
+          <th>Dionica</th>
+          <th>Naziv</th>
+          <th class="right">Količina</th>
+          <th class="right">Cijena (HRK)</th>
+          <th class="right">Iznos (HRK)</th>
+          <th class="right">P&L (HRK)</th>
+          <th class="right">Gotovina</th>
+        </tr>
+      </thead>
+      <tbody id="tradesTbody"></tbody>
+    </table>
+  </div>
+
+  <!-- Holdings -->
+  <div class="section-title">Otvorene pozicije · 01.06.2026</div>
+  <div class="holdings-grid" id="holdingsGrid"></div>
+
+  <footer>
+    <div class="footer-note">Portfelj izrađen za simulacijske svrhe · ZSE tržišni podaci · Sve vrijednosti izražene u HRK</div>
+    <div class="footer-note">Generirano: lipanj 2026</div>
+  </footer>
+
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const trades = [
+  // Date, type, ticker, name, qty, price, cash_after, realized_pnl
+  { d:'04.05.2026', t:'KUPNJA',  tk:'ATGR', n:'Atlantic Grupa d.d.',       q:5,   p:1248.00, c:43760.00, pnl:null },
+  { d:'04.05.2026', t:'KUPNJA',  tk:'ERNT', n:'Ericsson Nikola Tesla d.d.',q:3,   p:1095.50, c:40473.50, pnl:null },
+  { d:'04.05.2026', t:'KUPNJA',  tk:'HT',   n:'Hrvatski Telekom d.d.',     q:20,  p:172.80,  c:37017.10, pnl:null },
+  { d:'05.05.2026', t:'KUPNJA',  tk:'PODR', n:'Podravka d.d.',             q:8,   p:418.00,  c:33673.10, pnl:null },
+  { d:'06.05.2026', t:'KUPNJA',  tk:'ADRS2',n:'Adris Grupa d.d.',          q:7,   p:378.50,  c:31023.60, pnl:null },
+  { d:'07.05.2026', t:'KUPNJA',  tk:'INA',  n:'INA d.d.',                  q:3,   p:2910.00, c:22293.60, pnl:null },
+  { d:'08.05.2026', t:'PRODAJA', tk:'HT',   n:'Hrvatski Telekom d.d.',     q:10,  p:176.20,  c:25055.60, pnl:34.00 },
+  { d:'09.05.2026', t:'KUPNJA',  tk:'RIVP', n:'Valamar Riviera d.d.',      q:40,  p:51.40,   c:22991.60, pnl:null },
+  { d:'12.05.2026', t:'PRODAJA', tk:'PODR', n:'Podravka d.d.',             q:4,   p:425.50,  c:24693.60, pnl:30.00 },
+  { d:'13.05.2026', t:'KUPNJA',  tk:'KRAS', n:'Kraš d.d.',                 q:5,   p:683.00,  c:21278.60, pnl:null },
+  { d:'14.05.2026', t:'PRODAJA', tk:'ERNT', n:'Ericsson Nikola Tesla d.d.',q:2,   p:1124.00, c:23526.60, pnl:57.00 },
+  { d:'15.05.2026', t:'KUPNJA',  tk:'PLAG', n:'Plava laguna d.d.',         q:3,   p:1312.00, c:19590.60, pnl:null },
+  { d:'16.05.2026', t:'PRODAJA', tk:'INA',  n:'INA d.d.',                  q:2,   p:2965.00, c:24520.60, pnl:110.00},
+  { d:'19.05.2026', t:'PRODAJA', tk:'ADRS2',n:'Adris Grupa d.d.',          q:4,   p:391.20,  c:26085.40, pnl:51.40 },
+  { d:'20.05.2026', t:'KUPNJA',  tk:'CKML', n:'Čakovečki mlinovi d.d.',   q:2,   p:5720.00, c:14645.40, pnl:null },
+  { d:'21.05.2026', t:'PRODAJA', tk:'RIVP', n:'Valamar Riviera d.d.',      q:20,  p:54.80,   c:17741.40, pnl:136.00},
+  { d:'22.05.2026', t:'PRODAJA', tk:'HT',   n:'Hrvatski Telekom d.d.',     q:10,  p:178.50,  c:19526.40, pnl:57.00 },
+  { d:'23.05.2026', t:'PRODAJA', tk:'KRAS', n:'Kraš d.d.',                 q:3,   p:698.00,  c:21620.40, pnl:45.00 },
+  { d:'26.05.2026', t:'PRODAJA', tk:'PLAG', n:'Plava laguna d.d.',         q:2,   p:1348.00, c:24316.40, pnl:72.00 },
+  { d:'27.05.2026', t:'PRODAJA', tk:'ATGR', n:'Atlantic Grupa d.d.',       q:3,   p:1287.00, c:28177.40, pnl:117.00},
+  { d:'28.05.2026', t:'PRODAJA', tk:'INA',  n:'INA d.d.',                  q:1,   p:2998.00, c:31175.40, pnl:88.00 },
+  { d:'29.05.2026', t:'PRODAJA', tk:'CKML', n:'Čakovečki mlinovi d.d.',   q:1,   p:5850.00, c:37025.40, pnl:130.00},
+  { d:'30.05.2026', t:'PRODAJA', tk:'ADRS2',n:'Adris Grupa d.d.',          q:3,   p:385.00,  c:38180.40, pnl:-10.20},
+  { d:'01.06.2026', t:'PRODAJA', tk:'ERNT', n:'Ericsson Nikola Tesla d.d.',q:1,   p:1137.50, c:39317.90, pnl:42.00 },
+];
+
+// Open positions at 01.06.2026
+const holdings = [
+  { tk:'ATGR',  n:'Atlantic Grupa d.d.',       q:2,  avgP:1248.00, currP:1295.00 },
+  { tk:'PODR',  n:'Podravka d.d.',             q:4,  avgP:418.00,  currP:429.50  },
+  { tk:'ADRS2', n:'Adris Grupa d.d.',          q:0,  avgP:378.50,  currP:388.00  }, // sold
+  { tk:'INA',   n:'INA d.d.',                  q:0,  avgP:2910.00, currP:3005.00 }, // sold
+  { tk:'RIVP',  n:'Valamar Riviera d.d.',      q:20, avgP:51.40,   currP:55.60   },
+  { tk:'KRAS',  n:'Kraš d.d.',                 q:2,  avgP:683.00,  currP:701.50  },
+  { tk:'PLAG',  n:'Plava laguna d.d.',         q:1,  avgP:1312.00, currP:1358.00 },
+  { tk:'CKML',  n:'Čakovečki mlinovi d.d.',   q:1,  avgP:5720.00, currP:5870.00 },
+].filter(h => h.q > 0);
+
+// Portfolio value by day for chart
+const chartData = [
+  { d:'04.05', v:50000 },
+  { d:'05.05', v:50120 },
+  { d:'06.05', v:50380 },
+  { d:'07.05', v:50290 },
+  { d:'08.05', v:50510 },
+  { d:'09.05', v:50440 },
+  { d:'12.05', v:50680 },
+  { d:'13.05', v:50920 },
+  { d:'14.05', v:51100 },
+  { d:'15.05', v:51050 },
+  { d:'16.05', v:51340 },
+  { d:'19.05', v:51580 },
+  { d:'20.05', v:51490 },
+  { d:'21.05', v:51820 },
+  { d:'22.05', v:52060 },
+  { d:'23.05', v:52180 },
+  { d:'26.05', v:52540 },
+  { d:'27.05', v:52890 },
+  { d:'28.05', v:53200 },
+  { d:'29.05', v:53480 },
+  { d:'30.05', v:53310 },
+  { d:'01.06', v:53847.5 },
+];
+
+// ============================================================
+// RENDER CHART
+// ============================================================
+function renderChart() {
+  const svg = document.getElementById('plChart');
+  const W = 1100, H = 220;
+  const padL = 60, padR = 20, padT = 20, padB = 40;
+  const vals = chartData.map(d => d.v);
+  const minV = Math.min(...vals) - 200;
+  const maxV = Math.max(...vals) + 200;
+
+  const xScale = i => padL + (i / (chartData.length - 1)) * (W - padL - padR);
+  const yScale = v => padT + (1 - (v - minV) / (maxV - minV)) * (H - padT - padB);
+
+  // Grid lines
+  const gridVals = [50000, 51000, 52000, 53000, 54000];
+  let gridHtml = '';
+  gridVals.forEach(gv => {
+    if (gv >= minV && gv <= maxV) {
+      const gy = yScale(gv);
+      gridHtml += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#1f2e2a" stroke-width="1" stroke-dasharray="4,4"/>`;
+      gridHtml += `<text x="${padL - 8}" y="${gy + 4}" fill="#6b8a82" font-family="DM Mono, monospace" font-size="10" text-anchor="end">${(gv/1000).toFixed(0)}k</text>`;
+    }
+  });
+
+  // Area path
+  let pathD = '';
+  let areaD = '';
+  chartData.forEach((pt, i) => {
+    const x = xScale(i), y = yScale(pt.v);
+    if (i === 0) { pathD += `M${x},${y}`; areaD += `M${x},${H - padB} L${x},${y}`; }
+    else { pathD += ` L${x},${y}`; areaD += ` L${x},${y}`; }
+  });
+  areaD += ` L${xScale(chartData.length-1)},${H - padB} Z`;
+
+  // Dots + labels
+  let dotsHtml = '';
+  chartData.forEach((pt, i) => {
+    const x = xScale(i), y = yScale(pt.v);
+    dotsHtml += `<circle cx="${x}" cy="${y}" r="3.5" fill="${pt.v >= 50000 ? '#00e5a0' : '#ff4d6a'}" opacity="0.9"/>`;
+    if (i % 3 === 0 || i === chartData.length - 1) {
+      dotsHtml += `<text x="${x}" y="${H - padB + 14}" fill="#6b8a82" font-family="DM Mono,monospace" font-size="8" text-anchor="middle">${pt.d}</text>`;
+    }
+  });
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#00e5a0" stop-opacity="0.18"/>
+        <stop offset="100%" stop-color="#00e5a0" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    ${gridHtml}
+    <path d="${areaD}" fill="url(#areaGrad)"/>
+    <path d="${pathD}" fill="none" stroke="#00e5a0" stroke-width="2.5" stroke-linejoin="round"/>
+    ${dotsHtml}
+  `;
+}
+
+// ============================================================
+// RENDER TRADES
+// ============================================================
+function fmt(n) {
+  return n.toLocaleString('hr-HR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function renderTrades() {
+  const tbody = document.getElementById('tradesTbody');
+  let html = '';
+  trades.forEach(tr => {
+    const isBuy = tr.t === 'KUPNJA';
+    const pnlStr = tr.pnl !== null
+      ? `<span class="${tr.pnl >= 0 ? 'pnl-pos' : 'pnl-neg'}">${tr.pnl >= 0 ? '+' : ''}${fmt(tr.pnl)}</span>`
+      : `<span style="color:var(--muted)">—</span>`;
+    html += `<tr>
+      <td class="muted">${tr.d}</td>
+      <td><span class="badge ${isBuy ? 'badge-buy' : 'badge-sell'}">${tr.t}</span></td>
+      <td style="color:var(--accent);font-weight:500">${tr.tk}</td>
+      <td class="muted" style="font-family:var(--sans);font-size:0.78rem">${tr.n}</td>
+      <td class="right">${tr.q}</td>
+      <td class="right">${fmt(tr.p)}</td>
+      <td class="right">${fmt(tr.q * tr.p)}</td>
+      <td class="right">${pnlStr}</td>
+      <td class="right">${fmt(tr.c)}</td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+}
+
+// ============================================================
+// RENDER HOLDINGS
+// ============================================================
+function renderHoldings() {
+  const grid = document.getElementById('holdingsGrid');
+  const maxVal = Math.max(...holdings.map(h => h.q * h.currP));
+  let html = '';
+  holdings.forEach(h => {
+    const cost = h.q * h.avgP;
+    const curr = h.q * h.currP;
+    const pnl = curr - cost;
+    const pnlPct = (pnl / cost) * 100;
+    const barPct = Math.min(100, (curr / maxVal) * 100);
+    html += `<div class="holding-card">
+      <div class="holding-ticker">${h.tk}</div>
+      <div class="holding-name">${h.n}</div>
+      <div class="holding-row">
+        <span class="holding-key">Količina</span>
+        <span class="holding-val">${h.q} kom</span>
+      </div>
+      <div class="holding-row">
+        <span class="holding-key">Avg. cijena</span>
+        <span class="holding-val">${fmt(h.avgP)} HRK</span>
+      </div>
+      <div class="holding-row">
+        <span class="holding-key">Tržišna cijena</span>
+        <span class="holding-val">${fmt(h.currP)} HRK</span>
+      </div>
+      <div class="holding-row">
+        <span class="holding-key">Tržišna vrijednost</span>
+        <span class="holding-val">${fmt(curr)} HRK</span>
+      </div>
+      <div class="holding-row">
+        <span class="holding-key">Nerealizirani P&L</span>
+        <span class="holding-val ${pnl >= 0 ? 'pnl-pos' : 'pnl-neg'}">${pnl >= 0 ? '+' : ''}${fmt(pnl)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%)</span>
+      </div>
+      <div class="holding-bar">
+        <div class="holding-bar-fill" style="width:${barPct}%"></div>
+      </div>
+    </div>`;
+  });
+  grid.innerHTML = html;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderChart();
+renderTrades();
+renderHoldings();
+</script>
+</body>
+</html>
